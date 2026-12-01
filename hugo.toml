@@ -1,12 +1,12 @@
 baseURL = 'https://agentevals.dev/'
 languageCode = 'en-us'
-title = 'AgentEvals - Score Agent Behavior from OpenTelemetry Traces'
+title = "agentevals: OpenTelemetry-native agent evaluation"
 
 [markup]
   [markup.highlight]
     noClasses = false
 
 [params]
-  description = "Score agent behavior from OpenTelemetry traces without re-running the agent."
+  description = "Send OTLP traces. Score what your agent did. Get the results back as OpenTelemetry GenAI eval events. No SDK, no reruns, no platform to host."
   github = "https://github.com/agentevals-dev/agentevals"
   discord = "https://discord.gg/cpveEn8Ah2"

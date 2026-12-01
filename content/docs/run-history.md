@@ -1,0 +1,124 @@
+---
+title: "Run History"
+weight: 12
+description: "Persist evaluations to Postgres and trend pass rates and scores across runs in the UI."
+---
+
+Run history turns each evaluation into a durable record you can revisit, group, and trend over time. When agentevals runs with the Postgres storage backend, every evaluation (whether an uploaded trace file or a live streaming session) is persisted as a **run** with its per case scores, and the UI's **Run History** view lets you explore how an agent or eval set performs across many runs.
+
+Without the Postgres backend, agentevals is stateless: evaluations still work and results show on the dashboard, but nothing is persisted and the run-history endpoints return `503`.
+
+## Enabling durable storage
+
+Run history requires the Postgres storage backend. It is opt in.
+
+### Local development
+
+Point agentevals at any Postgres and start the server:
+
+```bash
+export AGENTEVALS_STORAGE_BACKEND=postgres
+export AGENTEVALS_DATABASE_URL=postgresql://agentevals:agentevals@localhost:5432/agentevals
+agentevals migrate up          # apply schema migrations
+agentevals serve --dev         # serve with the Postgres backend
+```
+
+Open the **Run History** tab in the UI at `http://localhost:8001`. From a clone of the repository, `make dev-backend-pg` does all of this with a throwaway Postgres container.
+
+> The storage layer is a preview. Its schema may change between minor versions, so treat persisted runs as ephemeral for now.
+
+### Configuration reference
+
+| Variable | Purpose |
+|----------|---------|
+| `AGENTEVALS_STORAGE_BACKEND` | `memory` (default) or `postgres`. Any other value is a configuration error: the app logs it and `/api/runs` stays unavailable |
+| `AGENTEVALS_DATABASE_URL` | Postgres DSN, e.g. `postgresql://user:pass@host:5432/dbname` |
+| `AGENTEVALS_DATABASE_URL_FILE` | Path to a file containing the DSN (preferred over the inline variable; useful for mounted secrets) |
+| `AGENTEVALS_DATABASE_SCHEMA` | Schema name to use (default `agentevals`) |
+| `AGENTEVALS_AUTO_MIGRATE` | Apply pending migrations on startup (default `true`). With `false`, the app refuses to start when the schema is behind or dirty; run `agentevals migrate up` first |
+| `AGENTEVALS_MIGRATE_LOCK_TIMEOUT` | Seconds to wait for the migration lock (default `60`) |
+| `AGENTEVALS_DB_CONNECT_TIMEOUT_S` | Seconds to keep retrying the first database connection (default `600`) |
+
+Migrations take an advisory lock, so several replicas can start at once.
+
+Runs submitted with `POST /api/runs` are executed by an in-process worker, tuned with:
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `AGENTEVALS_MAX_CONCURRENT_RUNS` | `4` | Runs executed at the same time per process |
+| `AGENTEVALS_RUN_DEADLINE_S` | `300` | Time limit for one run attempt |
+| `AGENTEVALS_HEARTBEAT_S` | `5` | How often a running run renews its lease |
+| `AGENTEVALS_LEASE_S` | `30` | How long a lease lasts; after that another replica can take the run over. Must be greater than the heartbeat |
+| `AGENTEVALS_MAX_RUN_ATTEMPTS` | `3` | Attempts before a run is marked failed |
+| `AGENTEVALS_WORKER_POLL_INTERVAL_S` | `1.0` | How often the worker looks for queued runs |
+
+With Helm, set `storage.backend=postgres` and the `database.postgres.*` values; `database.postgres.autoMigrate` and `database.postgres.connectTimeoutSeconds` map to the variables above. See [`values.yaml`](https://github.com/agentevals-dev/agentevals/blob/main/charts/agentevals/values.yaml).
+
+## How runs get persisted
+
+A run is created once per evaluation, best effort: if persistence fails the evaluation result is still returned to the caller. Every evaluation path persists:
+
+- **Uploaded traces** (`POST /api/evaluate`, `/api/evaluate/stream`, `/api/evaluate/json` and `/api/evaluate/json/stream`): the run aggregates every uploaded trace as one evaluation.
+- **gRPC** (`EvaluationService.EvaluateTraces`): one run per call. Pass `run_id` to choose its id.
+- **Live sessions**: scoring sessions from the UI persists one run per "Evaluate" click, aggregating the sessions it scored.
+
+Evaluation results emitted with `--emit-otel` carry the run id as `agentevals.eval.run.id`.
+
+Each run stores a pre-aggregated `summary` plus one `result` row per (eval case, evaluator):
+
+```jsonc
+// run.summary
+{
+  "trace_count": 8,
+  "result_counts": { "passed": 6, "failed": 2, "errored": 0, "skipped": 0 },
+  "per_metric": {
+    "tool_trajectory_avg_score": { "passed": 7, "failed": 1, "errored": 0, "skipped": 0, "avg_score": 0.94 }
+  },
+  "agents": ["langchain-agent", "openai-agents-agent"],
+  "performance_metrics": { "models": ["gpt-4o"], /* tokens, latency, counts */ },
+  "errors": []
+}
+```
+
+## Exploring runs in the UI
+
+Open **Run History** from the sidebar. It reads from `GET /api/runs`, so it shows the same friendly notice if durable storage is not configured.
+
+- **Trends.** A pass-rate line and a per-metric average-score line plot across runs over time, so regressions and improvements are visible at a glance.
+- **Group by.** Toggle between grouping by **eval set** or by **agent**, then pick a specific group to isolate its runs and trends. The pass-rate chart draws one line per agent.
+- **History table.** Every run with its status, eval set, agent, trace count, pass/fail counts, pass-rate bar, duration, and models. Click a row to open the run detail.
+- **Run detail.** For a single run: the evaluator configuration (metrics, thresholds, judge model), the golden eval set it was scored against, and per eval case results. Tool-trajectory results expand to an expected vs actual diff per invocation, showing exactly where the run diverged from the reference.
+
+### What is and is not persisted
+
+Run detail is an *evaluation record*, not a full trace record. It faithfully shows the expected behavior, each metric's pass or fail, and (for trajectory metrics) where the actual tool calls diverged. It does not retain the raw trace spans or timeline, and text-similarity metrics keep only their score, not the actual response text. To replay a full trace, use the live inspector at evaluation time.
+
+## Agent identity and grouping
+
+Runs group by **agent** using the OpenTelemetry `service.name` resource attribute, the cross-framework identifier for a service. Set it on your agent with the standard `OTEL_SERVICE_NAME` environment variable:
+
+```bash
+OTEL_SERVICE_NAME=my-agent python my_agent.py
+```
+
+The zero-code examples set this for you (for example `service.name=langchain-agent`). When `service.name` is absent, agentevals falls back to the framework agent name (`gen_ai.agent.name`); it never falls back to a model or span operation name, so a group is always a real agent identity.
+
+## Golden reference handling
+
+When you score other agents against a golden session, the golden defines the eval set and therefore matches itself trivially. To keep scoring meaningful, the golden is excluded from pass or fail counts, the agent list, and the results table, but its latency and token usage are still plotted in the performance charts (labeled as the reference) so you can compare the scored agents against the baseline.
+
+## API
+
+The gRPC `RunService` on port 8002 offers the same operations plus `WatchRun`, see [gRPC API](/docs/grpc-api/). The REST endpoints below are served on port 8001.
+
+All REST endpoints return `503` (with a hint pointing at `AGENTEVALS_STORAGE_BACKEND=postgres`) when durable storage is not configured.
+
+| Method + path | Description |
+|---------------|-------------|
+| `GET /api/runs` | List runs, newest first. Filter with `status`, `limit` (1-1000), and `before` (a `created_at` cursor for pagination) |
+| `GET /api/runs/{run_id}` | Fetch a single run (spec + summary) |
+| `GET /api/runs/{run_id}/results` | List the per (eval case, evaluator) result rows for a run |
+| `POST /api/runs` | Submit a run for asynchronous execution by the in-process worker; idempotent on `run_id` |
+| `POST /api/runs/{run_id}/cancel` | Request cancellation of a queued or running run (idempotent) |
+
+Interactive API docs are available at `/docs` (Swagger) and `/redoc` while the server is running.

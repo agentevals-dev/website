@@ -1,4 +1,4 @@
 ---
 title: "Documentation"
-description: "Everything you need to get started with AgentEvals."
+description: "Score agent behavior from the OpenTelemetry telemetry you already have."
 ---

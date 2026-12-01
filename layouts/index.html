@@ -3,14 +3,15 @@
 <!-- Navigation -->
 <nav class="nav">
   <a href="{{ "/" | relURL }}" class="nav-logo">
-    <img src="{{ "images/logo-color.png" | relURL }}" alt="AgentEvals" class="logo-dark">
-    <img src="{{ "images/logo-light.png" | relURL }}" alt="AgentEvals" class="logo-light">
+    <img src="{{ "images/logo-color.png" | relURL }}" alt="agentevals" class="logo-dark">
+    <img src="{{ "images/logo-light.png" | relURL }}" alt="agentevals" class="logo-light">
   </a>
   <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('active')" aria-label="Menu">&#9776;</button>
   <div class="nav-links">
-    <a href="#features">Features</a>
-    <a href="#how-it-works">How It Works</a>
-    <a href="#interfaces">Interfaces</a>
+    <a href="#approach">Approach</a>
+    <a href="#otel-native">OTel-native</a>
+    <a href="#kagent">kagent</a>
+    <a href="#metrics">Metrics</a>
     <a href="#get-started">Get Started</a>
     <a href="{{ "docs/" | relURL }}">Docs</a>
     <a href="{{ "evaluators/" | relURL }}">Evaluators</a>
@@ -26,130 +27,375 @@
 <!-- Hero -->
 <section class="hero">
   <div class="hero-content">
-    <div class="hero-logo">
-      <img src="{{ "images/logo-color.png" | relURL }}" alt="AgentEvals" class="logo-dark">
-      <img src="{{ "images/logo-color-transparent.png" | relURL }}" alt="AgentEvals" class="logo-light">
-    </div>
-    <h1>Ship Agents <span class="highlight">Reliably</span></h1>
-    <p>Benchmark your agents before they hit production. AgentEvals scores performance and inference quality from OpenTelemetry traces — no re-runs, no guesswork.</p>
+    <span class="eyebrow">OpenTelemetry-native agent evaluation</span>
+    <h1>You already have agentic telemetry, <span class="highlight">now score it</span></h1>
+    <p class="hero-lede">Send OTLP traces. Score what your agent did. Get the results back as OpenTelemetry GenAI eval events.</p>
+    <ul class="hero-nos">
+      <li>No SDK</li>
+      <li>No reruns</li>
+      <li>No platform to host</li>
+    </ul>
     <div class="hero-buttons">
-      <a href="{{ .Site.Params.github }}" target="_blank" class="btn btn-primary">
+      <a href="{{ "docs/quick-start/" | relURL }}" class="btn btn-primary">Get started</a>
+      <a href="{{ .Site.Params.github }}" target="_blank" class="btn btn-secondary">
         <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
         View on GitHub
       </a>
-      <a href="{{ "docs/" | relURL }}" class="btn btn-secondary">Read the Docs</a>
-      <a href="{{ .Site.Params.discord }}" target="_blank" class="btn btn-secondary">
-        Join Discord
-      </a>
+      <button class="install-pill" onclick="copyInstall(this)" aria-label="Copy install command">
+        <span class="install-prompt">$</span>
+        <code>pip install agentevals-cli</code>
+        <span class="install-copy">copy</span>
+      </button>
+    </div>
+
+    <!-- Pipeline -->
+    <div class="pipeline" aria-label="How agentevals fits into an OpenTelemetry pipeline">
+      <div class="pipe-row">
+        <div class="pipe-node">
+          <span class="pipe-kicker">Your agent</span>
+          <strong>Any OTel GenAI instrumentation</strong>
+          <span class="pipe-sub">ADK &middot; LangChain &middot; Strands &middot; OpenAI Agents &middot; Pydantic AI</span>
+        </div>
+        <div class="pipe-arrow"><span>OTLP</span></div>
+        <div class="pipe-node">
+          <span class="pipe-kicker">Optional</span>
+          <strong>OpenTelemetry Collector</strong>
+          <span class="pipe-sub">or export straight to agentevals</span>
+        </div>
+        <div class="pipe-arrow"><span>OTLP</span></div>
+        <div class="pipe-stack">
+          <div class="pipe-node pipe-node-muted">
+            <strong>Your tracing backend</strong>
+          </div>
+          <div class="pipe-node pipe-node-primary">
+            <span class="pipe-kicker">Scores from telemetry</span>
+            <strong>agentevals</strong>
+            <span class="pipe-sub">turns &middot; tool calls &middot; tokens &middot; answers</span>
+          </div>
+        </div>
+      </div>
+      <div class="pipe-return">
+        <span class="pipe-return-arrow">&#8617;</span>
+        <code>gen_ai.evaluation.result</code>
+        <span>events flow back into the same pipeline, parented to the span they score</span>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- Features -->
-<section id="features" class="container">
+<!-- Approach -->
+<section id="approach" class="container">
   <div class="section-header">
-    <h2>Why AgentEvals?</h2>
-    <p>Evaluate agent behavior from real traces, not synthetic replays.</p>
+    <h2>A different approach to agent evals</h2>
+    <p>Most eval tools start by asking you to run your agent again, inside their platform. agentevals starts from the telemetry you already have.</p>
   </div>
-  <div class="features-grid">
-    <div class="feature-card">
-      <div class="feature-icon">&#x1f50d;</div>
-      <h3>Trace-Based Evaluation</h3>
-      <p>Parse OTLP streams and Jaeger JSON traces to evaluate agent behavior directly from production or test telemetry data.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">&#x26a1;</div>
-      <h3>No Re-Running Required</h3>
-      <p>Score agent behavior from existing traces. No need to replay expensive LLM calls or wait for agent re-execution.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">&#x1f3af;</div>
-      <h3>Golden Eval Sets</h3>
-      <p>Define expected behaviors as golden eval sets and score traces against them using ADK's evaluation framework.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">&#x1f4ca;</div>
-      <h3>Trajectory Matching</h3>
-      <p>Compare agent trajectories with strict, unordered, subset, or superset matching modes for flexible evaluation.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">&#x1f916;</div>
-      <h3>LLM-as-Judge</h3>
-      <p>Use LLM-powered evaluation for nuanced scoring of agent behavior without requiring reference trajectories.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">&#x1f6e0;</div>
-      <h3>CI/CD Integration</h3>
-      <p>Run evaluations in your pipeline with the CLI. Gate deployments on agent behavior quality scores.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">&#x1f9e9;</div>
-      <h3>Custom Evaluators</h3>
-      <p>Write your own scoring logic in Python, JavaScript, or any language. Share evaluators through the community registry.</p>
-    </div>
+  <div class="compare">
+    <div class="compare-head compare-label"></div>
+    <div class="compare-head compare-them">Eval platforms</div>
+    <div class="compare-head compare-us">agentevals</div>
+
+    <div class="compare-label">Instrumentation</div>
+    <div class="compare-them">Their SDK and their trace format in your agent code</div>
+    <div class="compare-us">The OpenTelemetry your agent already emits. No agentevals code in the agent</div>
+
+    <div class="compare-label">Scoring</div>
+    <div class="compare-them">Run the agent again against a dataset and pay for the tokens again</div>
+    <div class="compare-us">Reads recorded telemetry. Zero agent tokens, repeatable on the same run</div>
+
+    <div class="compare-label">Infrastructure</div>
+    <div class="compare-them">A platform and its storage before anything can be scored</div>
+    <div class="compare-us">One <code>pip install</code>. The CLI works offline, the server keeps sessions in memory</div>
+
+    <div class="compare-label">Results</div>
+    <div class="compare-them">Live in the platform's dashboard</div>
+    <div class="compare-us"><code>gen_ai.evaluation.result</code> events in your own backend, ready to query, alert on or turn into metrics</div>
+
+    <div class="compare-label">Frameworks</div>
+    <div class="compare-them">One integration per framework</div>
+    <div class="compare-us">Anything that follows the OpenTelemetry GenAI semantic conventions</div>
   </div>
 </section>
 
-<!-- How It Works -->
-<section id="how-it-works" class="how-it-works">
+<!-- OTel-native -->
+<section id="otel-native" class="band">
   <div class="container">
     <div class="section-header">
-      <h2>How It Works</h2>
-      <p>Three steps from traces to scores.</p>
+      <h2>OpenTelemetry-native, from the ground up</h2>
+      <p>Not an exporter bolted onto a proprietary format. OTLP is the way in, the GenAI semantic conventions are the data model, and OTLP is the way out.</p>
     </div>
-    <div class="steps">
-      <div class="step">
-        <div class="step-number">1</div>
-        <h3>Collect Traces</h3>
-        <p>Instrument your agent with OpenTelemetry or export Jaeger JSON traces from your observability platform.</p>
+
+    <div class="otel-grid">
+      <div class="otel-card">
+        <span class="otel-step">01 &middot; In</span>
+        <h3>Standard telemetry in</h3>
+        <p>agentevals is an OTLP receiver like any tracing backend. Point an exporter or a Collector at it and you are done.</p>
+        <ul class="spec-list">
+          <li><code>:4318</code> OTLP/HTTP, protobuf or JSON, gzip</li>
+          <li><code>:4317</code> OTLP/gRPC</li>
+          <li>Traces and logs, joined by trace context</li>
+          <li>Files: OTLP JSON, Jaeger JSON, Collector <code>file</code> exporter output</li>
+        </ul>
       </div>
-      <div class="step">
-        <div class="step-number">2</div>
-        <h3>Define Eval Sets</h3>
-        <p>Create golden evaluation sets that describe expected agent behaviors, tool calls, and trajectories.</p>
+
+      <div class="otel-card">
+        <span class="otel-step">02 &middot; Model</span>
+        <h3>GenAI semantic conventions as the data model</h3>
+        <p>Spans are classified by <code>gen_ai.operation.name</code>, never by span names or vendor quirks.</p>
+        <table class="map-table">
+          <tr><td><code>invoke_agent</code></td><td>Turns</td></tr>
+          <tr><td><code>execute_tool</code></td><td>Tool trajectory</td></tr>
+          <tr><td><code>gen_ai.usage.*</code></td><td>Tokens and model</td></tr>
+          <tr><td><code>gen_ai.input.messages</code><br><code>gen_ai.output.messages</code></td><td>Messages</td></tr>
+          <tr><td><code>gen_ai.conversation.id</code></td><td>Sessions</td></tr>
+        </table>
       </div>
-      <div class="step">
-        <div class="step-number">3</div>
-        <h3>Score &amp; Report</h3>
-        <p>Run evaluations via CLI or Web UI. Get detailed scores and pass/fail results.</p>
+
+      <div class="otel-card">
+        <span class="otel-step">03 &middot; Out</span>
+        <h3>Standard events out</h3>
+        <p>One log event per metric and turn, parented to the evaluated span. Run with <code>--emit-otel</code>.</p>
+        <div class="event-card">
+          <div class="event-name">gen_ai.evaluation.result</div>
+          <dl>
+            <dt>gen_ai.evaluation.name</dt><dd>tool_trajectory_avg_score</dd>
+            <dt>gen_ai.evaluation.score.value</dt><dd>1.0</dd>
+            <dt>gen_ai.evaluation.score.label</dt><dd class="ok">pass</dd>
+            <dt>gen_ai.agent.name</dt><dd>helm-agent</dd>
+            <dt>agentevals.evaluator.type</dt><dd>deterministic</dd>
+          </dl>
+        </div>
       </div>
     </div>
+
+    <div class="citizen-grid">
+      <div class="citizen">
+        <h4>Configured the OTel way</h4>
+        <p><code>OTEL_EXPORTER_OTLP_ENDPOINT</code> and <code>OTEL_RESOURCE_ATTRIBUTES</code> are the whole integration. Nothing proprietary to learn.</p>
+      </div>
+      <div class="citizen">
+        <h4>A well behaved receiver</h4>
+        <p><code>partialSuccess</code> for records refused for good, <code>503</code> with <code>Retry-After</code> under pressure, so Collector retries just work.</p>
+      </div>
+      <div class="citizen">
+        <h4>Loop safe</h4>
+        <p>agentevals ignores its own result events, so a pipeline that routes scores back through the same Collector never feeds them in again.</p>
+      </div>
+      <div class="citizen">
+        <h4>Content where you want it</h4>
+        <p>A tested Collector recipe strips prompts and responses on the way to your backend and keeps them on the branch to agentevals.</p>
+      </div>
+      <div class="citizen">
+        <h4>Scores become metrics</h4>
+        <p>Derive a score histogram from result events with the Collector's <code>signal_to_metrics</code> connector and alert on it like any other signal.</p>
+      </div>
+      <div class="citizen">
+        <h4>Evals you can trace back</h4>
+        <p>Every result names the trace and span it judged, so a failing score leads straight to the turn that caused it.</p>
+      </div>
+    </div>
+
+    <div class="section-links">
+      <a href="{{ "docs/otel-compatibility/" | relURL }}">What agentevals reads &rarr;</a>
+      <a href="{{ "docs/opentelemetry-pipelines/" | relURL }}">Collector recipes &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- Works with -->
+<section class="container works-with">
+  <p class="works-with-label">Works with any producer that follows the GenAI semantic conventions</p>
+  <div class="chips">
+    <span class="chip">Google ADK</span>
+    <span class="chip">LangChain</span>
+    <span class="chip">Strands</span>
+    <span class="chip">OpenAI Agents SDK</span>
+    <span class="chip">Pydantic AI</span>
+    <span class="chip">OpenTelemetry GenAI instrumentations</span>
+    <span class="chip">kagent</span>
+    <span class="chip">Ollama</span>
+  </div>
+  <div class="section-links">
+    <a href="{{ "docs/integrations/" | relURL }}">Working examples for each &rarr;</a>
+  </div>
+</section>
+
+<!-- kagent -->
+<section id="kagent" class="container">
+  <div class="section-header">
+    <span class="eyebrow">Kubernetes</span>
+    <h2>First-class kagent integration, backed by Substrate</h2>
+    <p><a href="https://github.com/kagent-dev/kagent" target="_blank">kagent</a> runs your agents on <a href="https://github.com/kagent-dev/substrate" target="_blank">Substrate</a> and writes GenAI spans for every harness. agentevals scores them as they come, with nothing to install in the agent.</p>
+  </div>
+
+  <div class="kagent-flow">
+    <div class="kagent-harnesses">
+      <span class="pipe-kicker">Harnesses</span>
+      <div class="chips">
+        <span class="chip">Go ADK</span>
+        <span class="chip">Python ADK</span>
+        <span class="chip">Claude Code</span>
+        <span class="chip">Codex</span>
+      </div>
+    </div>
+    <div class="pipe-arrow"><span>run on</span></div>
+    <div class="pipe-node">
+      <span class="pipe-kicker">kagent v1.x</span>
+      <strong>Substrate</strong>
+      <span class="pipe-sub">runs the agents and manages their lifecycle</span>
+    </div>
+    <div class="pipe-arrow"><span>OTLP</span></div>
+    <div class="pipe-node pipe-node-primary">
+      <span class="pipe-kicker">One trace shape</span>
+      <strong>agentevals</strong>
+      <span class="pipe-sub"><code>invoke_agent</code> &middot; <code>chat</code> &middot; <code>execute_tool</code></span>
+    </div>
+  </div>
+
+  <div class="card-grid card-grid-4">
+    <div class="feature-card">
+      <span class="card-tag">harnesses</span>
+      <h3>Claude Code and Codex, evaluable</h3>
+      <p>On their own they emit no GenAI agent spans. As kagent harnesses they do, with tool arguments, results and token usage.</p>
+    </div>
+    <div class="feature-card">
+      <span class="card-tag">compare</span>
+      <h3>Harness against harness</h3>
+      <p>Same prompt, same tools, different runtime. Mark one session as golden and score the other turn by turn.</p>
+    </div>
+    <div class="feature-card">
+      <span class="card-tag">contract</span>
+      <h3>Checked every day</h3>
+      <p>What agentevals reads from kagent spans is verified daily with OpenTelemetry Weaver against kagent's telemetry registry.</p>
+    </div>
+    <div class="feature-card">
+      <span class="card-tag">subchart</span>
+      <h3>Built to be embedded</h3>
+      <p>A gRPC only mode, Kubernetes ServiceAccount auth and global image values let a controller ship agentevals inside its own chart.</p>
+    </div>
+  </div>
+  <div class="section-links">
+    <a href="{{ "docs/kagent/" | relURL }}">Evaluate kagent agents &rarr;</a>
+    <a href="https://github.com/agentevals-dev/agentevals/tree/main/examples/kubernetes" target="_blank">Kubernetes example &rarr;</a>
+  </div>
+</section>
+
+<!-- See it -->
+<section class="band">
+  <div class="container">
+    <div class="section-header">
+      <h2>No reruns. Just the receipts.</h2>
+      <p>The eval set expects a call to <code>helm_list_releases</code>. One recorded trace has it, one does not. Scoring takes milliseconds and calls no model.</p>
+    </div>
+    <div class="term-grid">
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-label">samples/helm.json</span>
+        </div>
+        <div class="code-body">
+<pre><span class="comment">$</span> <span class="cmd">agentevals</span> run samples/helm.json \
+    <span class="flag">--eval-set</span> samples/eval_set_helm.json \
+    <span class="flag">-m</span> tool_trajectory_avg_score
+
+<span class="ok">[PASS]</span> tool_trajectory_avg_score
+       score 1 &middot; PASSED &middot; 5ms</pre>
+        </div>
+      </div>
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-label">samples/k8s.json</span>
+        </div>
+        <div class="code-body">
+<pre><span class="comment">$</span> <span class="cmd">agentevals</span> run samples/k8s.json \
+    <span class="flag">--eval-set</span> samples/eval_set_helm.json \
+    <span class="flag">-m</span> tool_trajectory_avg_score
+
+<span class="bad">[FAIL]</span> tool_trajectory_avg_score
+       score 0 &middot; FAILED &middot; 4ms
+  Invocation 1 trajectory mismatch:
+    Expected:
+      - helm_list_releases({})
+    Actual:
+      (none)</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Metrics -->
+<section id="metrics" class="container">
+  <div class="section-header">
+    <h2>Gates and judges</h2>
+    <p>17 built-in metrics, fed from telemetry. Deterministic checks for pass or fail, LLM judges for quality, and your own logic in any language.</p>
+  </div>
+  <div class="card-grid card-grid-4">
+    <div class="feature-card">
+      <span class="card-tag">deterministic</span>
+      <h3>Trajectory and response gates</h3>
+      <p>Match tool calls against a golden trajectory, exactly, in order or in any order. Compare final answers. Free, instant and repeatable.</p>
+    </div>
+    <div class="feature-card">
+      <span class="card-tag">llm judge</span>
+      <h3>Judges for quality</h3>
+      <p>Hallucinations, safety, task success and multi turn trajectory quality, with the judge model of your choice.</p>
+    </div>
+    <div class="feature-card">
+      <span class="card-tag">rubrics</span>
+      <h3>Rubrics in plain language</h3>
+      <p>Write the properties a response, a tool call or a whole conversation must have. Get a score and a rationale per rubric.</p>
+    </div>
+    <div class="feature-card">
+      <span class="card-tag">custom</span>
+      <h3>Evaluators in any language</h3>
+      <p>Any program that reads JSON from stdin and writes a score to stdout. Share it through the community registry.</p>
+    </div>
+  </div>
+  <div class="section-links">
+    <a href="{{ "docs/metrics/" | relURL }}">All built-in metrics &rarr;</a>
+    <a href="{{ "docs/custom-evaluators/" | relURL }}">Write an evaluator &rarr;</a>
+    <a href="{{ "evaluators/" | relURL }}">Browse community evaluators &rarr;</a>
   </div>
 </section>
 
 <!-- Interfaces -->
-<section id="interfaces" class="interfaces">
+<section id="interfaces" class="band">
   <div class="container">
     <div class="section-header">
-      <h2>Two Ways to Evaluate</h2>
-      <p>Choose the interface that fits your workflow.</p>
+      <h2>Local first, cluster ready</h2>
+      <p>One <code>pip install</code> gives you all of it. No database, no account, no control plane.</p>
     </div>
-    <div class="interfaces-grid">
-      <div class="interface-card">
-        <div class="interface-icon">&#x2328;</div>
-        <h3>CLI</h3>
-        <p>Script evaluations and integrate into CI/CD pipelines. Pipe in traces, get scores out. Built for automation.</p>
+    <div class="card-grid card-grid-3">
+      <div class="feature-card">
+        <span class="card-tag">agentevals run</span>
+        <h3>CLI for CI</h3>
+        <p>Works offline on trace files. A threshold and the exit code gate the deployment, <code>--output json</code> feeds the rest.</p>
       </div>
-      <div class="interface-card">
-        <div class="interface-icon">&#x1f5a5;</div>
+      <div class="feature-card">
+        <span class="card-tag">agentevals serve</span>
         <h3>Web UI</h3>
-        <p>Visually inspect traces and interactively evaluate agent behavior. Browse results, compare runs, and drill into details.</p>
+        <p>Watch sessions arrive live over OTLP, inspect turns and tool calls, mark a golden session and score the rest against it.</p>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- Custom Evaluators CTA -->
-<section class="evaluators-cta">
-  <div class="container">
-    <div class="evaluators-cta-inner">
-      <div class="evaluators-cta-text">
-        <h2>Build Your Own Evaluators</h2>
-        <p>Write custom scoring logic in Python, JavaScript, or any language. Share it with the community through our evaluator registry.</p>
+      <div class="feature-card">
+        <span class="card-tag">:8002</span>
+        <h3>gRPC API</h3>
+        <p>Sessions, evaluation, runs and trace conversion for programs, with generated Go and Python clients and Kubernetes ServiceAccount auth.</p>
       </div>
-      <div class="evaluators-cta-actions">
-        <a href="{{ "evaluators/" | relURL }}" class="btn btn-primary">Browse Evaluators</a>
-        <a href="https://github.com/agentevals-dev/evaluators#contributing-an-evaluator" target="_blank" class="btn btn-secondary">Submit Your Own</a>
+      <div class="feature-card">
+        <span class="card-tag">agentevals mcp</span>
+        <h3>MCP server</h3>
+        <p>Let Claude Code and other assistants list sessions, summarize them and run evaluations for you.</p>
+      </div>
+      <div class="feature-card">
+        <span class="card-tag">helm install</span>
+        <h3>Kubernetes</h3>
+        <p>A Helm chart that sits next to your Collector. In memory by default, Postgres for run history and trends when you want them.</p>
+      </div>
+      <div class="feature-card">
+        <span class="card-tag">optional</span>
+        <h3>Python SDK</h3>
+        <p>A thin session wrapper for when you want to set the session name and eval set from code. Your own exporters stay untouched.</p>
       </div>
     </div>
   </div>
@@ -159,8 +405,8 @@
 <section id="get-started" class="code-section">
   <div class="container">
     <div class="section-header">
-      <h2>Get Started</h2>
-      <p>Up and running in seconds.</p>
+      <h2>Get started</h2>
+      <p>From install to a scored live agent in two terminals.</p>
     </div>
     <div class="code-block">
       <div class="code-header">
@@ -170,19 +416,26 @@
         <span class="code-label">terminal</span>
       </div>
       <div class="code-body">
-<pre><span class="comment"># Install from release wheel</span>
-<span class="cmd">pip</span> install agentevals-&lt;version&gt;-py3-none-any.whl
+<pre><span class="comment"># Install the CLI, OTLP receivers and web UI</span>
+<span class="cmd">pip</span> install agentevals-cli
 
-<span class="comment"># Run an evaluation against a trace</span>
-<span class="cmd">agentevals</span> run samples/helm.json \
-  <span class="flag">--eval-set</span> <span class="string">samples/eval_set_helm.json</span> \
-  <span class="flag">-m</span> <span class="string">tool_trajectory_avg_score</span>
+<span class="comment"># Start the receivers and the UI on http://localhost:8001</span>
+<span class="cmd">agentevals</span> serve <span class="flag">--dev</span>
 
-<span class="comment"># Start the web UI</span>
-<span class="cmd">agentevals</span> serve
+<span class="comment"># In another terminal: point your agent's OTLP exporter at it</span>
+<span class="cmd">export</span> OTEL_EXPORTER_OTLP_ENDPOINT=<span class="string">http://localhost:4318</span>
+<span class="cmd">export</span> OTEL_RESOURCE_ATTRIBUTES=<span class="string">"agentevals.session_name=my-agent"</span>
+<span class="cmd">python</span> your_agent.py
 
-</pre>
+<span class="comment"># Or score recorded traces offline and emit the results as OTel events</span>
+<span class="cmd">agentevals</span> run trace.json \
+  <span class="flag">--eval-set</span> <span class="string">eval_set.json</span> \
+  <span class="flag">-m</span> <span class="string">tool_trajectory_avg_score</span> \
+  <span class="flag">--emit-otel</span></pre>
       </div>
+    </div>
+    <div class="section-links">
+      <a href="{{ "docs/quick-start/" | relURL }}">Read the quick start &rarr;</a>
     </div>
   </div>
 </section>
@@ -190,13 +443,14 @@
 <!-- CTA -->
 <section class="cta">
   <div class="cta-content">
-    <h2>Start Evaluating Your Agents</h2>
-    <p>Open source. Trace-driven. No re-runs needed.</p>
+    <h2>Point an OTLP exporter at it. Get evals back.</h2>
+    <p>Open source under Apache 2.0. OpenTelemetry in, OpenTelemetry out.</p>
     <div class="cta-buttons">
       <a href="{{ .Site.Params.github }}" target="_blank" class="btn btn-primary">
         <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
         GitHub
       </a>
+      <a href="{{ "docs/" | relURL }}" class="btn btn-secondary">Read the Docs</a>
       <a href="{{ .Site.Params.discord }}" target="_blank" class="btn btn-secondary">
         Join Discord
       </a>
@@ -208,17 +462,28 @@
 <footer class="footer">
   <div class="footer-content">
     <a href="{{ "/" | relURL }}" class="footer-logo">
-      <img src="{{ "images/logo-color.png" | relURL }}" alt="AgentEvals" class="logo-dark">
-      <img src="{{ "images/logo-light.png" | relURL }}" alt="AgentEvals" class="logo-light">
+      <img src="{{ "images/logo-color.png" | relURL }}" alt="agentevals" class="logo-dark">
+      <img src="{{ "images/logo-light.png" | relURL }}" alt="agentevals" class="logo-light">
     </a>
     <div class="footer-links">
       <a href="{{ "docs/" | relURL }}">Docs</a>
+      <a href="{{ "evaluators/" | relURL }}">Evaluators</a>
       <a href="{{ .Site.Params.github }}" target="_blank">GitHub</a>
       <a href="{{ .Site.Params.discord }}" target="_blank">Discord</a>
       <a href="https://github.com/agentregistry-dev/" target="_blank">AgentRegistry</a>
     </div>
-    <span class="footer-copy">&copy; {{ now.Year }} AgentEvals. Open source under Apache 2.0.</span>
+    <span class="footer-copy">&copy; {{ now.Year }} agentevals. Open source under Apache 2.0.</span>
   </div>
 </footer>
+
+<script>
+function copyInstall(el) {
+  var label = el.querySelector('.install-copy');
+  navigator.clipboard.writeText('pip install agentevals-cli').then(function() {
+    label.textContent = 'copied';
+    setTimeout(function() { label.textContent = 'copy'; }, 1500);
+  });
+}
+</script>
 
 {{ end }}

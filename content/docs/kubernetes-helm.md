@@ -1,70 +1,93 @@
 ---
-title: Kubernetes & Helm
-weight: 9
-description: Deploy agentevals with Docker images and the Helm chart on Kubernetes.
+title: "Kubernetes & Helm"
+weight: 13
+description: "Install agentevals on Kubernetes with the Helm chart, wire it to an OpenTelemetry Collector, and lock down the gRPC API."
 ---
 
-agentevals now supports containerized deployment and Kubernetes installation through the project Helm chart.
-
-## What this unlocks
-
-Running agentevals in containers or Kubernetes makes it easier to:
-
-- standardize environments across teams
-- run eval workloads in CI or shared infrastructure
-- expose a shared UI or evaluation service
-- manage configuration in a repeatable way
-
-## Docker image support
-
-The project includes a Dockerfile, which means you can build and run agentevals in a containerized environment.
-
-Typical uses include:
-
-- local reproducible testing
-- CI jobs
-- scheduled evaluation workloads
-- base images for Kubernetes deployment
-
-## Helm chart support
-
-The repository includes a Helm chart at `charts/agentevals` with chart metadata, templates, and a `values.yaml` file for configuration.
-
-Typical Helm workflow:
+## Install
 
 ```bash
-helm install agentevals ./charts/agentevals
+helm install agentevals oci://ghcr.io/agentevals-dev/agentevals/helm/agentevals
 ```
 
-In practice, most teams will customize values before installing.
+The chart runs one pod that serves everything, in memory, with no database:
 
-## What to configure
+| Service port | Purpose |
+|---|---|
+| 8001 | Web UI and REST API |
+| 8002 | gRPC API (`grpc-api`) |
+| 4317 | OTLP gRPC receiver |
+| 4318 | OTLP HTTP receiver |
+| 8080 | MCP (Streamable HTTP) |
 
-The exact settings depend on your environment, but common areas include:
+Open the UI with a port-forward:
 
-- image repository and tag
-- service configuration
-- ingress settings
-- environment variables
-- secrets for model or backend providers
-- persistence and resource sizing
+```bash
+kubectl port-forward svc/agentevals 8001:8001
+```
 
-## Recommended rollout approach
+## Wire it to a Collector
 
-1. validate the container locally
-2. review the Helm chart defaults
-3. create an environment-specific values file
-4. deploy to a non-production namespace first
-5. verify UI and evaluation paths
-6. promote after validation
+Point your Collector's OTLP exporter at the agentevals Service, for traces and logs:
 
-## Rollback strategy
+```yaml
+exporters:
+  otlp_http/agentevals:
+    endpoint: http://agentevals:4318
+```
 
-For Kubernetes deployments, prefer staged rollouts and keep a known-good values file so you can quickly roll back to the prior release.
+To send evaluation results back to the Collector as `gen_ai.evaluation.result` events, set the standard exporter variables in the chart values:
 
-## Related docs
+```yaml
+env:
+  - name: AGENTEVALS_EVALUATION_EVENTS
+    value: "true"
+  - name: OTEL_EXPORTER_OTLP_ENDPOINT
+    value: http://otel-collector.agentevals.svc.cluster.local:4318
+  - name: OTEL_SERVICE_NAME
+    value: agentevals
+```
 
-- [Advanced](/docs/advanced/)
-- [Integrations](/docs/integrations/)
-- [UI Walkthrough](/docs/ui-walkthrough/)
-- [Streaming](/docs/streaming/)
+Complete Collector configs, including a production layout that strips prompt content on the way to your backend and derives a score histogram metric, are in [OpenTelemetry Pipelines](/docs/opentelemetry-pipelines/).
+
+## One replica
+
+Keep `replicaCount: 1`, the chart default. Live sessions are kept in the memory of the process that receives them, so behind a load balancer with several replicas a session is split between them.
+
+## Images and subcharts
+
+A parent chart can redirect every image with `global.imageRegistry` and add pull secrets with `global.imagePullSecrets`. `image.digest` pins the image by digest.
+
+## gRPC only mode and authentication
+
+When one program is the only caller, such as a controller, expose only the gRPC API and admit only the ServiceAccounts you name:
+
+```yaml
+serviceAccount:
+  create: true
+grpcApi:
+  only: true
+  auth:
+    enabled: true
+    audience: agentevals
+    allowedServiceAccounts:
+      - evals/controller
+```
+
+With `grpcApi.only=true` the Service exposes only `grpc-api`, and the probes use the gRPC health service. The web UI stays reachable through `kubectl port-forward`. Details are in [gRPC API](/docs/grpc-api/#security).
+
+## Run history with Postgres
+
+```bash
+helm install agentevals oci://ghcr.io/agentevals-dev/agentevals/helm/agentevals \
+  --set storage.backend=postgres \
+  --set database.postgres.url=postgresql://user:pass@host:5432/agentevals
+```
+
+`database.postgres.urlFile` reads the connection string from a mounted file, and `database.postgres.bundled.enabled=true` deploys a chart-managed Postgres for development. This enables the async `/api/runs` pipeline and the Run History view. The storage layer is a preview and its schema may change between minor versions. See [Run History](/docs/run-history/).
+
+## Full walkthrough
+
+The [Kubernetes example](https://github.com/agentevals-dev/agentevals/tree/main/examples/kubernetes) sets up agentevals, an OpenTelemetry Collector and two [kagent](https://github.com/kagent-dev/kagent) agents, one on the Go ADK runtime and one on the Claude Code harness, and scores them against each other.
+
+All chart values are documented in [`values.yaml`](https://github.com/agentevals-dev/agentevals/blob/main/charts/agentevals/values.yaml).
