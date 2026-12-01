@@ -1,54 +1,61 @@
 ---
-title: Integrations
+title: "Frameworks & Examples"
 weight: 4
-description: How agentevals fits into trace pipelines, model backends, container deployments, and external evaluation systems.
+description: "Working setups for Google ADK, LangChain, Strands, OpenAI Agents SDK, Pydantic AI, Ollama and kagent, all over standard OTLP."
 ---
 
-agentevals is designed to sit on top of OpenTelemetry-based agent observability.
+agentevals has no framework integrations to install. It reads the [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/), so any agent whose instrumentation follows them works by pointing its OTLP exporter at agentevals.
 
-## Core integration points
+## Zero-code OTLP (recommended)
 
-### OpenTelemetry traces
+No agentevals dependency in your agent code. Set the standard exporter variables and run the agent:
 
-agentevals evaluates from traces, so your primary integration surface is the telemetry your agent stack already emits.
+```bash
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+export OTEL_RESOURCE_ATTRIBUTES="agentevals.session_name=my-agent,agentevals.eval.set.id=my-eval"
+python your_agent.py
+```
 
-For compatibility details and expectations around trace shape, see [OTel Compatibility](/docs/otel-compatibility/).
+For OTLP/gRPC exporters:
 
-### Custom evaluators
+```bash
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
+export OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+```
 
-If you want evaluation logic to stay inside your own Python code, use [Custom Evaluators](/docs/custom-evaluators/).
+Each example below is a working agent you can run and modify:
 
-### OpenAI Evals API backend
+| Example | Framework | LLM provider |
+|---|---|---|
+| [adk](https://github.com/agentevals-dev/agentevals/tree/main/examples/zero-code-examples/adk) | Google ADK | Gemini |
+| [langchain](https://github.com/agentevals-dev/agentevals/tree/main/examples/zero-code-examples/langchain) | LangChain | OpenAI |
+| [strands](https://github.com/agentevals-dev/agentevals/tree/main/examples/zero-code-examples/strands) | Strands | OpenAI |
+| [openai-agents](https://github.com/agentevals-dev/agentevals/tree/main/examples/zero-code-examples/openai-agents) | OpenAI Agents SDK | OpenAI |
+| [pydantic-ai](https://github.com/agentevals-dev/agentevals/tree/main/examples/zero-code-examples/pydantic-ai) | Pydantic AI | OpenAI |
+| [ollama](https://github.com/agentevals-dev/agentevals/tree/main/examples/zero-code-examples/ollama) | LangChain | Ollama (local model) |
 
-agentevals includes an initial option to delegate eval execution to OpenAI's Evals API.
+If your framework already emits OTel spans, you only need an OTLP span exporter, and an OTLP log exporter if it delivers message content as GenAI log events. The settings each producer needs, such as turning on message content capture, are in [Sending Telemetry](/docs/otel-compatibility/#producer-setup).
 
-Use this when you want agentevals to remain your trace-oriented orchestration layer while an external backend performs judging.
+### Resource attributes
 
-See [OpenAI Evals API backend](/docs/openai-evals-api/).
+| Attribute | Required | Description |
+|---|---|---|
+| `agentevals.session_name` | no | Groups spans into a named session. Without it, sessions fall back to `gen_ai.conversation.id`, then `session.id`. |
+| `agentevals.eval.set.id` | no | Associates the session with an eval set for scoring. |
+| `service.instance.id` | no | Set one per process so a rerun is told apart from the next turn. |
 
-### Containers and Kubernetes
+Set them with `OTEL_RESOURCE_ATTRIBUTES` or `Resource.create()` in code.
 
-For shared environments, CI systems, or cluster deployment, agentevals can run from a Docker image and can be installed on Kubernetes with the Helm chart.
+## kagent on Kubernetes
 
-See [Kubernetes & Helm](/docs/kubernetes-helm/).
+[kagent](https://github.com/kagent-dev/kagent) v1.x agents, including the Claude Code and Codex harnesses running on Substrate, are a first-class producer. See [kagent](/docs/kagent/) for the setup and a cross harness comparison.
 
-### UI
+## Python SDK (optional)
 
-The UI helps inspect results, compare runs, and review evaluation outputs visually.
+The SDK wraps the OTel boilerplate in a session when you want the session name, eval set and run id set from code. See [CLI, MCP & SDK](/docs/interfaces/#python-sdk).
 
-See [UI Walkthrough](/docs/ui-walkthrough/).
+## Other producers
 
-## Typical integration patterns
-
-- local development with Python package install
-- CI evaluation jobs using a container image
-- Kubernetes deployment via Helm
-- trace ingestion from instrumented agent systems
-- delegated rubric judging through OpenAI Evals API
-
-## Choosing the right path
-
-- Choose **custom evaluators** for code-first extensibility.
-- Choose **OpenAI Evals API** when you want delegated judging.
-- Choose **Docker/Kubernetes** when you need reproducible deployment.
-- Choose **streaming** when you want near-real-time evaluation pipelines.
+* **OpenLLMetry attribute names** (`gen_ai.prompt.N.*`) are read as a legacy fallback.
+* **OpenInference or OpenLLMetry producers** can be mapped to GenAI conventions with the Collector contrib `gen_ai_normalizer` processor (alpha), see [OpenTelemetry Pipelines](/docs/opentelemetry-pipelines/).
+* **Google ADK vendor attributes** (`gcp.vertex.agent.*`) are read as a fallback, never required.

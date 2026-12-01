@@ -1,3 +1,3 @@
 ---
-title: "AgentEvals - Score Agent Behavior from OpenTelemetry Traces"
+title: "agentevals: OpenTelemetry-native agent evaluation"
 ---
