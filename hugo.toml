@@ -1,4 +1,4 @@
-baseURL = 'https://agentevals.dev/'
+baseURL = 'https://aevals.ai/'
 languageCode = 'en-us'
 title = "agentevals: OpenTelemetry-native agent evaluation"
 

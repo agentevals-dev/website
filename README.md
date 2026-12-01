@@ -2,7 +2,7 @@
 
 The official website for [AgentEvals](https://github.com/agentevals-dev/agentevals) — OpenTelemetry-native agent evaluation.
 
-🌐 **Live site:** https://agentevals.dev/
+🌐 **Live site:** https://aevals.ai/
 
 ## Prerequisites
 
