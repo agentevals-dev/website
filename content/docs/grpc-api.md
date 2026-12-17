@@ -1,6 +1,6 @@
 ---
 title: "gRPC API"
-weight: 11
+weight: 13
 description: "Services, generated clients, configuration and security of the gRPC API for programs and CI."
 ---
 
@@ -13,7 +13,7 @@ The contract lives in [`proto/agentevals/api/v1alpha1`](https://github.com/agent
 | Service | Methods |
 |---------|---------|
 | `SessionService` | `ListSessions`, `GetSession`, `WatchSessions` (every current session, then each change) |
-| `EvaluationService` | `ListMetrics`, `EvaluateTraces` (streams progress and results) |
+| `EvaluationService` | `ListMetrics`, `EvaluateTraces` (streams progress and results), `ValidateEvalParams` (checks evaluation parameters without evaluating) |
 | `RunService` | `SubmitRun`, `GetRun`, `ListRuns`, `CancelRun`, `ListRunResults`, `WatchRun`. Needs the Postgres backend, see [Run History](/docs/run-history/) |
 | `ConversionService` | `ConvertTraces` (trace files to conversations and a golden eval set) |
 | `SystemService` | `GetVersion`, `GetConfig` |

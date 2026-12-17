@@ -1,0 +1,22 @@
+{{- $repo := "https://github.com/agentevals-dev/evaluators" -}}
+{{- $items := slice -}}
+{{- range site.Data.evaluators.evaluators -}}
+  {{- $items = $items | append (dict
+      "name" .name
+      "description" .description
+      "language" .language
+      "tags" (.tags | default slice)
+      "author" .author
+      "lastUpdated" .lastUpdated
+      "ref" .path
+      "sourceUrl" (printf "%s/tree/main/%s" $repo (path.Dir .path))
+      "config" (dict "name" .name "type" "remote" "source" "github" "ref" .path)
+  ) -}}
+{{- end -}}
+{{- dict
+    "description" "Community evaluators for agentevals. Put an entry's `config` object under `evaluators` in an eval config file to use it."
+    "docs" ("docs/custom-evaluators/" | absURL)
+    "repository" $repo
+    "count" (len $items)
+    "evaluators" $items
+  | jsonify (dict "indent" "  ") -}}

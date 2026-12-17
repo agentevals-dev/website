@@ -8,7 +8,7 @@ agentevals ships 17 built-in metrics. They come from [Google's Agent Development
 
 ```bash
 agentevals evaluator list --source builtin
-agentevals evaluator config <name>      # notes when a metric needs an eval set
+agentevals evaluator config <name>      # an eval config snippet, with notes on what the metric needs
 ```
 
 Select metrics with `-m` on the command line, repeated for several, or in an eval config file:
@@ -51,7 +51,7 @@ When a trajectory fails, the output shows the expected and actual calls side by 
 | `multi_turn_trajectory_quality_v1` | The path the agent took to the goal, not only whether it got there | no |
 | `per_turn_user_simulator_quality_v1` | Whether simulated user messages follow the conversation scenario | no |
 
-Pick the judge model with `-j` / `--judge-model` (default `gemini-2.5-flash`), or per evaluator with `judge_model` in the eval config. `judge_base_url` points a judge at any OpenAI-compatible endpoint.
+Pick the judge model with `-j` / `--judge-model` (default `gemini-2.5-flash`), or per evaluator with `judge_model` in the eval config. Which API key a judge needs, how to pass one per request, and how to point a judge at a gateway or at Azure OpenAI are covered in [Judges & Credentials](/docs/judges/).
 
 ## Rubrics
 
@@ -72,7 +72,7 @@ evaluators:
         text: The response uses the user's latest correction.
 ```
 
-Each result carries one score per rubric id together with the judge's rationale. Rubrics can also live on an eval case or on a single invocation, see [Rubrics](/docs/eval-set-format/#rubrics).
+A metric takes at most 20 rubrics, each with an id of at most 128 characters and at most 1000 characters of text. Each result carries one entry per rubric id with its text, its score and the judge's rationale. Rubrics can also live on an eval case or on a single invocation, see [Rubrics](/docs/eval-set-format/#rubrics).
 
 ## Informational metrics
 

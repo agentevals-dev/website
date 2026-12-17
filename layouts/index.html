@@ -1,28 +1,6 @@
 {{ define "main" }}
 
-<!-- Navigation -->
-<nav class="nav">
-  <a href="{{ "/" | relURL }}" class="nav-logo">
-    <img src="{{ "images/logo-color.png" | relURL }}" alt="agentevals" class="logo-dark">
-    <img src="{{ "images/logo-light.png" | relURL }}" alt="agentevals" class="logo-light">
-  </a>
-  <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('active')" aria-label="Menu">&#9776;</button>
-  <div class="nav-links">
-    <a href="#approach">Approach</a>
-    <a href="#otel-native">OTel-native</a>
-    <a href="#kagent">kagent</a>
-    <a href="#metrics">Metrics</a>
-    <a href="#get-started">Get Started</a>
-    <a href="{{ "docs/" | relURL }}">Docs</a>
-    <a href="{{ "evaluators/" | relURL }}">Evaluators</a>
-    <a href="{{ .Site.Params.discord }}" target="_blank">Discord</a>
-    <a href="{{ .Site.Params.github }}" target="_blank" class="btn-sm">GitHub</a>
-    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
-      <span class="icon-sun">&#9728;</span>
-      <span class="icon-moon">&#9790;</span>
-    </button>
-  </div>
-</nav>
+{{ partial "nav.html" . }}
 
 <!-- Hero -->
 <section class="hero">
@@ -458,23 +436,7 @@
   </div>
 </section>
 
-<!-- Footer -->
-<footer class="footer">
-  <div class="footer-content">
-    <a href="{{ "/" | relURL }}" class="footer-logo">
-      <img src="{{ "images/logo-color.png" | relURL }}" alt="agentevals" class="logo-dark">
-      <img src="{{ "images/logo-light.png" | relURL }}" alt="agentevals" class="logo-light">
-    </a>
-    <div class="footer-links">
-      <a href="{{ "docs/" | relURL }}">Docs</a>
-      <a href="{{ "evaluators/" | relURL }}">Evaluators</a>
-      <a href="{{ .Site.Params.github }}" target="_blank">GitHub</a>
-      <a href="{{ .Site.Params.discord }}" target="_blank">Discord</a>
-      <a href="https://github.com/agentregistry-dev/" target="_blank">AgentRegistry</a>
-    </div>
-    <span class="footer-copy">&copy; {{ now.Year }} agentevals. Open source under Apache 2.0.</span>
-  </div>
-</footer>
+{{ partial "footer.html" . }}
 
 <script>
 function copyInstall(el) {

@@ -1,6 +1,6 @@
 ---
 title: "Run History"
-weight: 12
+weight: 14
 description: "Persist evaluations to Postgres and trend pass rates and scores across runs in the UI."
 ---
 
@@ -53,6 +53,8 @@ Runs submitted with `POST /api/runs` are executed by an in-process worker, tuned
 | `AGENTEVALS_WORKER_POLL_INTERVAL_S` | `1.0` | How often the worker looks for queued runs |
 
 With Helm, set `storage.backend=postgres` and the `database.postgres.*` values; `database.postgres.autoMigrate` and `database.postgres.connectTimeoutSeconds` map to the variables above. See [`values.yaml`](https://github.com/agentevals-dev/agentevals/blob/main/charts/agentevals/values.yaml).
+
+To submit runs yourself and deliver their results to files or webhooks, see [Async Runs & Sinks](/docs/async-runs/).
 
 ## How runs get persisted
 

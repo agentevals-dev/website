@@ -1,0 +1,32 @@
+# agentevals
+
+> {{ site.Params.description }}
+
+agentevals scores AI agent behavior from the OpenTelemetry telemetry an agent already produces. It is an OTLP destination like any tracing backend: point an exporter or a Collector at it, and it turns GenAI spans and log events into turns, tool calls, tokens and answers, then scores them against a golden eval set. Results can flow back into the pipeline as `gen_ai.evaluation.result` events.
+
+- Install: `pip install agentevals-cli`
+- Score recorded traces offline: `agentevals run trace.json --eval-set eval_set.json -m tool_trajectory_avg_score`
+- Receive live telemetry: `agentevals serve`, then point `OTEL_EXPORTER_OTLP_ENDPOINT` at `http://localhost:4318` (OTLP/HTTP) or port 4317 (OTLP/gRPC)
+- Works with any producer that follows the OpenTelemetry GenAI semantic conventions: Google ADK, LangChain, Strands, OpenAI Agents SDK, Pydantic AI, kagent
+- The agent is never rerun. Only LLM judge metrics call a model, and they call the judge
+- Open source, Apache 2.0. The project is under active development, so check the docs before relying on a flag or field
+
+The links below are Markdown versions of each page.
+
+## Docs
+
+{{ range (site.GetPage "/docs").Pages.ByWeight -}}
+- [{{ .Title }}]({{ .Permalink }}index.md): {{ .Description }}
+{{ end }}
+## Data
+
+- [Community evaluators (JSON)]({{ "evaluators/index.json" | absURL }}): Name, description, tags, language and source of every community evaluator, usable with `type: remote` in an eval config
+- [Community evaluators (page)]({{ "evaluators/" | absURL }}): The same registry for people
+
+## Optional
+
+- [Full documentation in one file]({{ "llms-full.txt" | absURL }}): Every docs page concatenated as Markdown
+- [Source code]({{ site.Params.github }}): The agentevals repository, with samples and examples
+- [Examples]({{ site.Params.github }}/tree/main/examples): Working agents for each framework and the Kubernetes walkthrough
+- [Releases]({{ site.Params.github }}/releases): Release notes
+- [Community evaluators repository](https://github.com/agentevals-dev/evaluators): Source of the evaluator registry and how to contribute

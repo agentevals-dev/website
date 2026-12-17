@@ -105,8 +105,9 @@ agentevals run traces/*.json \
 | Know exactly what to send | [Sending Telemetry](/docs/otel-compatibility/) |
 | Put agentevals behind a Collector | [OpenTelemetry Pipelines](/docs/opentelemetry-pipelines/) |
 | Pick metrics | [Built-in Metrics](/docs/metrics/) |
+| Use LLM judges | [Judges & Credentials](/docs/judges/) |
 | Describe expected behavior | [Eval Set Format](/docs/eval-set-format/) |
 | Score with your own logic | [Custom Evaluators](/docs/custom-evaluators/) |
 | Inspect sessions visually | [Web UI & Live Sessions](/docs/ui-walkthrough/) |
-| Call agentevals from programs and assistants | [CLI, MCP & SDK](/docs/interfaces/) and [gRPC API](/docs/grpc-api/) |
+| Call agentevals from programs and assistants | [CLI, MCP & SDK](/docs/interfaces/), [REST API](/docs/rest-api/) and [gRPC API](/docs/grpc-api/) |
 | Run it on a cluster | [Kubernetes & Helm](/docs/kubernetes-helm/) |

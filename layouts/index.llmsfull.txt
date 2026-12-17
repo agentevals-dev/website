@@ -1,0 +1,15 @@
+# agentevals documentation
+
+> {{ site.Params.description }}
+
+This file is the complete agentevals documentation as Markdown, one section per page, in reading order. Index: {{ "llms.txt" | absURL }}
+{{ range (site.GetPage "/docs").Pages.ByWeight }}
+
+---
+
+# {{ .Title }}
+
+Source: {{ .Permalink }}
+
+{{ partial "md-body.md" . }}
+{{ end }}

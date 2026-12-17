@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Plain-text documentation for AI agents: {{ "llms.txt" | absURL }}
+Sitemap: {{ "sitemap.xml" | absURL }}
