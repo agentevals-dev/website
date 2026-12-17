@@ -1,6 +1,6 @@
 ---
 title: "Web UI & Live Sessions"
-weight: 9
+weight: 10
 description: "Watch agents run live over OTLP, inspect turns and tool calls, build eval sets from golden sessions and compare runs."
 aliases: ["/docs/streaming/"]
 ---
@@ -40,6 +40,10 @@ The same operations are available to scripts:
 | `POST /api/streaming/create-eval-set` | Build an eval set from a session |
 | `POST /api/streaming/evaluate-sessions` | Score every finished session against a golden session |
 
+## Annotation queues
+
+When several people should look at sessions before one becomes the reference, collect them in a queue. Use **Add to Queue** on a live session, then open the queue to review each one: mark it as looking correct or not, and leave a comment. When you agree on the best run, click **Set as EvalSet** on it and continue to evaluation with the rest of the queue. Queues are kept in the browser tab and are lost on reload.
+
 ## Offline evaluations
 
 Upload trace files (OTLP JSON, Jaeger JSON or Collector `file` exporter output) and an eval set, pick evaluators, and run. Results land on a dashboard with a score card per metric and latency and token charts per trace.
@@ -59,6 +63,10 @@ With the Postgres backend, every evaluation is kept as a run, and the Run Histor
 ## API docs
 
 Interactive REST API docs are served at `/docs` (Swagger) and `/redoc`. Programs should prefer the [gRPC API](/docs/grpc-api/) on port 8002.
+
+## Bug reports
+
+**Generate bug report** in the sidebar downloads a zip with what a maintainer needs to reproduce a problem: environment and package versions, recent backend logs, browser console logs, failed network requests and a snapshot of the app state. It can contain trace content, so look through it before attaching it to a public issue.
 
 ## Security
 

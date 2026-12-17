@@ -1,12 +1,17 @@
 ---
 title: "FAQ"
-weight: 14
+weight: 17
+faq: true
 description: "Frequently asked questions about agentevals."
 ---
 
 ## Does agentevals rerun my agent?
 
 No. Scoring reads recorded telemetry, so an evaluation costs no agent tokens and can be repeated on the same run. Only LLM judge metrics call a model, and they call the judge, not your agent.
+
+## Do I need an API key?
+
+Not for the deterministic metrics such as `tool_trajectory_avg_score` and `response_match_score`. LLM judge and rubric metrics need a key for the judge model, by default `GOOGLE_API_KEY` for Gemini. See [Judges & Credentials](/docs/judges/).
 
 ## Do I need a database or any infrastructure?
 

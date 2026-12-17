@@ -1,0 +1,26 @@
+<nav class="nav">
+  <a href="{{ "/" | relURL }}" class="nav-logo">
+    <img src="{{ "images/logo-color.png" | relURL }}" alt="agentevals" class="logo-dark">
+    <img src="{{ "images/logo-light.png" | relURL }}" alt="agentevals" class="logo-light">
+  </a>
+  <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('active')" aria-label="Menu">&#9776;</button>
+  <div class="nav-links">
+    {{ if .IsHome }}
+    <a href="#approach">Approach</a>
+    <a href="#otel-native">OTel-native</a>
+    <a href="#kagent">kagent</a>
+    <a href="#metrics">Metrics</a>
+    <a href="#get-started">Get Started</a>
+    {{ else }}
+    <a href="{{ "/" | relURL }}">Home</a>
+    {{ end }}
+    <a href="{{ "docs/" | relURL }}"{{ if eq .Section "docs" }} class="nav-active"{{ end }}>Docs</a>
+    <a href="{{ "evaluators/" | relURL }}"{{ if eq .Section "evaluators" }} class="nav-active"{{ end }}>Evaluators</a>
+    <a href="{{ .Site.Params.discord }}" target="_blank">Discord</a>
+    <a href="{{ .Site.Params.github }}" target="_blank" class="btn-sm">GitHub</a>
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+      <span class="icon-sun">&#9728;</span>
+      <span class="icon-moon">&#9790;</span>
+    </button>
+  </div>
+</nav>

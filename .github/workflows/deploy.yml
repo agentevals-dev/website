@@ -3,6 +3,9 @@ name: Deploy Hugo to GitHub Pages
 on:
   push:
     branches: [main]
+  # Rebuild daily so the evaluator registry page follows the community index.
+  schedule:
+    - cron: "17 5 * * *"
   workflow_dispatch:
 
 permissions:
@@ -31,6 +34,20 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Full history, so Hugo's git info gives each page its real last-modified date.
+          fetch-depth: 0
+
+      # The committed data/evaluators.yaml is the fallback when the fetch fails.
+      - name: Refresh community evaluator index
+        run: |
+          if curl -fsSL --retry 3 -o "${{ runner.temp }}/index.yaml" \
+              https://raw.githubusercontent.com/agentevals-dev/evaluators/main/index.yaml \
+            && grep -q '^evaluators:' "${{ runner.temp }}/index.yaml"; then
+            cp "${{ runner.temp }}/index.yaml" data/evaluators.yaml
+          else
+            echo "::warning::Could not fetch the evaluator index, using the committed copy"
+          fi
 
       - name: Setup Pages
         id: pages

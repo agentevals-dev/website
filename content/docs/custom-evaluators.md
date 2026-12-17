@@ -1,6 +1,6 @@
 ---
 title: "Custom Evaluators"
-weight: 8
+weight: 9
 description: "Write scoring logic in any language with a JSON over stdin and stdout protocol, and share it through the community registry."
 aliases: ["/docs/openai-evals-api/"]
 ---
@@ -103,15 +103,58 @@ Each evaluator entry in the `evaluators` list uses the following fields. The `ty
 | `name` | yes | | The metric, for example `tool_trajectory_avg_score` or `rubric_based_final_response_quality_v1` |
 | `type` | yes | | `builtin` |
 | `threshold` | no | `0.5` | Score at or above this value means PASSED |
-| `judge_model` | no | ADK default | Judge model for LLM-backed metrics |
+| `judge_model` | no | ADK default | Judge model for LLM-backed metrics. See [Judge model ids](#judge-model-ids) |
 | `trajectory_match_type` | no | `EXACT` | `EXACT`, `IN_ORDER` or `ANY_ORDER`, for `tool_trajectory_avg_score` |
-| `rubrics` | for `rubric_based_final_response_quality_v1`, `rubric_based_tool_use_quality_v1` and `rubric_based_multi_turn_trajectory_quality_v1` | | A list of `{id, text}` mappings, or plain strings (given positional ids `rubric_0`, `rubric_1`, ...). Ids must be unique. Config rubrics have no `type` field. Other metrics reject `rubrics` |
+| `rubrics` | for `rubric_based_final_response_quality_v1`, `rubric_based_tool_use_quality_v1` and `rubric_based_multi_turn_trajectory_quality_v1` | | A list of `{id, text}` mappings, or plain strings (given positional ids `rubric_0`, `rubric_1`, ...). Ids must be unique. A metric takes at most 20 rubrics, each with an id of at most 128 characters and at most 1000 characters of text. The same limits apply to each judged invocation, counting config, eval case and invocation rubrics together. Config rubrics have no `type` field. Other metrics reject `rubrics` |
 | `credential_ref` | no | | Name of a credential the judge key is resolved from (API runs) |
-| `judge_base_url` | no | | Base URL of an OpenAI-compatible judge endpoint |
+| `judge_base_url` | no | | Base URL of the judge endpoint. Applies only with `credential_ref`. See [Judge endpoint](#judge-endpoint) |
+| `judge_api_version` | no | SDK default | API version of the judge endpoint. Applies only with `credential_ref`. See [Judge endpoint](#judge-endpoint) |
 
-Each of these metrics requires an applicable rubric for each evaluated invocation, from the config, the matched eval case or that invocation. Its result carries `details.per_invocation[].rubric_scores` and `details.overall_rubric_scores`, one entry per rubric id with its score and the judge's rationale. Untyped case/invocation rubrics are listed in `details.warnings`; other types are ignored as in ADK, so response and tool-use properties can share one eval set. Config rubrics are not filtered by type. Invalid or empty effective rubric sets report an error before any judge call. Scores, aggregation and explanations follow ADK.
+Each of these metrics requires an applicable rubric for each evaluated invocation, from the config, the matched eval case or that invocation. Its result carries `details.per_invocation[].rubric_scores` and `details.overall_rubric_scores`, one entry per rubric id with its text, its score and the judge's rationale. The text comes from the rubrics in effect for that invocation. It is empty when no rubric with text has that id, and in the overall entry when the judged invocations give the id different text. In that case, `details.warnings` names the id. Untyped case/invocation rubrics are listed in `details.warnings`; other types are ignored as in ADK, so response and tool-use properties can share one eval set. Config rubrics are not filtered by type. Invalid or empty effective rubric sets report an error before any judge call. Scores, aggregation and explanations follow ADK.
 
 The informational metrics `tool_call_count_v1`, `inference_call_count_v1`, `token_usage_v1` and `invocation_duration_v1` report a value and never pass or fail, so they reject `threshold`.
+
+#### Judge model ids
+
+With `credential_ref`, the judge calls the provider with the run's key, never a key from the server environment. These `judge_model` forms take a run key:
+
+| Form | Example | Called through |
+|---|---|---|
+| `gemini-*` | `gemini-2.5-flash` | ADK's Gemini model |
+| `gpt-*` or `o<N>-*` | `gpt-4o-mini` | ADK's OpenAI model |
+| `claude-*` | `claude-haiku-4-5-20251001` | ADK's Anthropic model, on the Anthropic API |
+| `<provider>/<model>` | `openai/gpt-4o-mini`, `azure/my-deployment`, `anthropic/claude-haiku-4-5-20251001` | LiteLLM |
+
+The `<provider>` must be one that ADK sends to LiteLLM, for example `openai`, `azure`, `anthropic`, `bedrock`, `vertex_ai`, `mistral` or `ollama`. Without `credential_ref`, ADK serves a bare `claude-*` id through Vertex AI. With it, the id must be an Anthropic API model name, not a Vertex one such as `claude-3-5-sonnet-v2@20241022`. A bare `o3` is not a known id. Use `openai/o3`. With `credential_ref`, the config is refused when ADK knows the `judge_model` and it cannot take a run key.
+
+#### Judge endpoint
+
+By default, the judge calls the provider's public API, for example `https://generativelanguage.googleapis.com` for Gemini. Set `judge_base_url` to call another address, such as a company gateway. An Azure OpenAI judge needs it, because each Azure resource has its own address. Set `judge_api_version` when the endpoint needs a specific API version. It applies to Gemini and `<provider>/<model>` judges. ADK's OpenAI and Anthropic models take no version. The Anthropic client sends the key as `Authorization: Bearer`, so a gateway must accept that header. Both fields work only when the judge key comes from `credential_ref`. Without `credential_ref`, the judge uses the provider's default settings and ignores both fields. When `judge_base_url` is unset, a base URL variable in the server environment, such as `OPENAI_BASE_URL` or `ANTHROPIC_BASE_URL`, still sets the address. With `credential_ref`, a bare `gpt-*` or `claude-*` judge does not send the server's `OPENAI_CUSTOM_HEADERS`, `ANTHROPIC_CUSTOM_HEADERS`, `OPENAI_ORG_ID` or `OPENAI_PROJECT_ID`, because these can hold the server's own credentials. A gateway that needs extra headers on these requests does not get them.
+
+For a Gemini judge, the request URL is the base URL, then the API version, then the model path. Put the version in only one of the two fields:
+
+| `judge_base_url` | `judge_api_version` | Request URL |
+|---|---|---|
+| `https://gw.example.com` | not set | `https://gw.example.com/v1beta/models/...` |
+| `https://gw.example.com` | `v1` | `https://gw.example.com/v1/models/...` |
+| `https://gw.example.com/v1` | `""` | `https://gw.example.com/v1/models/...` |
+| `https://gw.example.com/v1` | not set | `https://gw.example.com/v1/v1beta/models/...`. The version appears twice, and the call fails |
+
+If your base URL already ends in the version, set `judge_api_version: ""`. The empty string tells the judge to add no version. An empty string needs `judge_base_url`.
+
+For an Azure OpenAI judge, set `judge_base_url` to the Azure endpoint and `judge_api_version` to the `api-version` value, for example `2024-10-21`. If you do not set it, LiteLLM uses the `AZURE_API_VERSION` environment variable, or its own default version.
+
+```yaml
+evaluators:
+  - name: final_response_match_v2
+    type: builtin
+    judge_model: azure/my-deployment
+    credential_ref: azure-judge
+    judge_base_url: https://my-resource.openai.azure.com
+    judge_api_version: "2024-10-21"
+```
+
+Only a Gemini judge accepts an empty `judge_api_version`. The config is refused if another judge model sets it.
 
 ### `type: code` (local scripts)
 

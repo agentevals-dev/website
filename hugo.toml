@@ -1,10 +1,31 @@
 baseURL = 'https://aevals.ai/'
 languageCode = 'en-us'
+enableRobotsTXT = true
+# Real last-modified dates in the sitemap and in structured data.
+enableGitInfo = true
 title = "agentevals: OpenTelemetry-native agent evaluation"
 
 [markup]
   [markup.highlight]
     noClasses = false
+
+# Plain-text routes for AI agents and LLMs: /llms.txt, /llms-full.txt and a
+# Markdown twin of every docs page at <page>/index.md.
+[outputFormats]
+  [outputFormats.llms]
+    mediaType = "text/plain"
+    baseName = "llms"
+    isPlainText = true
+    notAlternative = true
+  [outputFormats.llmsfull]
+    mediaType = "text/plain"
+    baseName = "llms-full"
+    isPlainText = true
+    notAlternative = true
+
+[outputs]
+  home = ["html", "rss", "llms", "llmsfull"]
+  page = ["html", "markdown"]
 
 [params]
   description = "Send OTLP traces. Score what your agent did. Get the results back as OpenTelemetry GenAI eval events. No SDK, no reruns, no platform to host."

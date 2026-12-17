@@ -1,0 +1,19 @@
+<footer class="footer">
+  <div class="footer-content">
+    <a href="{{ "/" | relURL }}" class="footer-logo">
+      <img src="{{ "images/logo-color.png" | relURL }}" alt="agentevals" class="logo-dark">
+      <img src="{{ "images/logo-light.png" | relURL }}" alt="agentevals" class="logo-light">
+    </a>
+    <div class="footer-links">
+      <a href="{{ "docs/" | relURL }}">Docs</a>
+      <a href="{{ "evaluators/" | relURL }}">Evaluators</a>
+      <a href="{{ .Site.Params.github }}" target="_blank">GitHub</a>
+      <a href="{{ .Site.Params.github }}/releases" target="_blank">Releases</a>
+      <a href="{{ .Site.Params.github }}/blob/main/CONTRIBUTING.md" target="_blank">Contributing</a>
+      <a href="{{ .Site.Params.discord }}" target="_blank">Discord</a>
+      <a href="https://github.com/agentregistry-dev/" target="_blank">AgentRegistry</a>
+      <a href="{{ "llms.txt" | relURL }}">llms.txt</a>
+    </div>
+    <span class="footer-copy">&copy; {{ now.Year }} agentevals. Open source under Apache 2.0.</span>
+  </div>
+</footer>

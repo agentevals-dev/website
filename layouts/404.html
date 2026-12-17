@@ -1,0 +1,20 @@
+{{ define "main" }}
+
+{{ partial "nav.html" . }}
+
+<section class="not-found">
+  <div class="container">
+    <span class="eyebrow">404</span>
+    <h1>This page is not here</h1>
+    <p>It may have moved when the docs were reorganized. These are good places to pick the trail back up.</p>
+    <div class="hero-buttons">
+      <a href="{{ "/" | relURL }}" class="btn btn-primary">Home</a>
+      <a href="{{ "docs/" | relURL }}" class="btn btn-secondary">Documentation</a>
+      <a href="{{ "evaluators/" | relURL }}" class="btn btn-secondary">Evaluators</a>
+    </div>
+  </div>
+</section>
+
+{{ partial "footer.html" . }}
+
+{{ end }}

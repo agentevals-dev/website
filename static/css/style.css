@@ -2193,3 +2193,67 @@ section[id] {
 .pipe-arrow span {
   white-space: nowrap;
 }
+
+/* 404 */
+.not-found {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  text-align: center;
+  padding-top: 9rem;
+}
+
+.not-found h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 1rem;
+}
+
+.not-found p {
+  color: var(--text-secondary);
+  max-width: 520px;
+  margin: 0 auto 2rem;
+}
+
+/* Docs index release line */
+.docs-release {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.75rem;
+  margin: -1.25rem 0 2.25rem;
+  font-size: 0.88rem;
+}
+
+.docs-release img {
+  display: block;
+}
+
+.docs-release-link {
+  color: var(--purple-light);
+}
+
+[data-theme="light"] .docs-release-link {
+  color: var(--purple-dark);
+}
+
+.footer-links {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Docs: link to the Markdown twin of a page */
+.docs-article .docs-md-link {
+  margin: -0.25rem 0 1.5rem;
+  font-size: 0.82rem;
+}
+
+.docs-md-link a {
+  color: var(--text-muted);
+  border-bottom: 1px dashed var(--border);
+}
+
+.docs-md-link a:hover {
+  color: var(--purple-light);
+}

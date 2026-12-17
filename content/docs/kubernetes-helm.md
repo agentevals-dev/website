@@ -1,6 +1,6 @@
 ---
 title: "Kubernetes & Helm"
-weight: 13
+weight: 16
 description: "Install agentevals on Kubernetes with the Helm chart, wire it to an OpenTelemetry Collector, and lock down the gRPC API."
 ---
 
